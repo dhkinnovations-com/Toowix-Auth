@@ -47,7 +47,11 @@ services:
       # which only works for office-network clients hitting that port directly, not the public
       # proxy on 80/443 (Gmail's email image fetcher, reaching this from the public internet,
       # got a broken image for exactly this reason).
-      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME_URL:-http://account.toowix.com}
+      # https scheme, not http: real HTTPS is confirmed working end-to-end through the external
+      # proxy (valid padlock from outside the office network), so the issuer/every generated link
+      # must say https or backends validating the issuer against their own https-based config
+      # reject every token.
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME_URL:-https://account.toowix.com}
       # TLS is terminated by the host-level reverse proxy in front of this container (same
       # pattern Mail/Meet already use) -- Keycloak itself speaks plain HTTP on its internal port.
       KC_HOSTNAME_STRICT_HTTPS: "false"
