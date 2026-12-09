@@ -117,6 +117,14 @@ body.toowix-page { display: grid; min-width: 320px; min-height: 100vh; min-heigh
 .toowix-login-content form textarea { width: 100%; height: 58px; margin: 0 0 4px; padding: 0 17px; border: 2px solid #c9cede; border-radius: 9px; color: var(--ink); background: #fff; font: 500 18px "DM Sans", sans-serif; outline: 0; }
 .toowix-login-content form textarea { height: auto; padding: 14px 17px; }
 .toowix-login-content form input:focus, .toowix-login-content form select:focus, .toowix-login-content form textarea:focus { border-color: #6d22ed; box-shadow: 0 0 0 3px rgba(93,18,236,.12); }
+/* The rules above target any bare <input> for inherited/base-theme pages, but login.ftl's own
+   username/password fields are already fully styled by .toowix-input-wrap/.toowix-password-row
+   (icon + wrapper border) above -- without this, those inputs got a second border drawn directly
+   on them, on top of their wrapper's border, showing as a double box around the field. */
+.toowix-login-content form .toowix-input-wrap input,
+.toowix-login-content form .toowix-password-row input { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; }
+.toowix-login-content form .toowix-input-wrap input:focus,
+.toowix-login-content form .toowix-password-row input:focus { border: 0; box-shadow: none; }
 .toowix-login-content form input[type="submit"],
 .toowix-login-content form button[type="submit"] { display: inline-block; width: auto; min-width: 150px; height: 56px; margin: 22px 8px 0 0; padding: 0 26px; border: 0; border-radius: 17px; color: #fff; background: linear-gradient(115deg, #6813e8, #5712e4); box-shadow: 0 9px 15px rgba(93,18,236,.16); font: 500 17px "DM Sans", sans-serif; cursor: pointer; }
 .toowix-login-content form button[name="cancel-aia"],
