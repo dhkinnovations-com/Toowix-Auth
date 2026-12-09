@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Search, HelpCircle, Bell, Grid3x3, Home, User, Database, Lock, Laptop, Cloud, LayoutGrid, Mail, Video } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Search, HelpCircle, Bell, Grid3x3, Home, User, Database, Lock, Laptop, Cloud, LayoutGrid } from 'lucide-react';
 import { getBillingSummary, getDeviceSessions, getProfile, getMyAccountRole } from '../lib/accountApi';
 
 const NAV_ITEMS = [
@@ -17,8 +17,8 @@ const NAV_ITEMS = [
 const SUPPORT_EMAIL = 'support@toowix.com';
 
 const TOOWIX_APPS = [
-  { label: 'Toowix Mail', url: 'https://admin.toowix.com', icon: Mail },
-  { label: 'Toowix Meet', url: 'https://talk.toowix.com', icon: Video },
+  { label: 'Mail', url: 'https://admin.toowix.com', logo: '/mail-logo.svg' },
+  { label: 'Meet', url: 'https://talk.toowix.com', logo: '/meet-logo.svg' },
 ];
 
 export function initialsOf(name: string): string {
@@ -77,10 +77,14 @@ function buildNotifications(
 
 export function AccountShell({ name, children }: { name: string; children: ReactNode }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const [openMenu, setOpenMenu] = useState<'help' | 'bell' | 'apps' | null>(null);
   const [notices, setNotices] = useState<HeaderNotice[]>([]);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(true); // default true so nav doesn't flicker-hide before the role loads
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useOutsideClick(() => setSearchOpen(false));
 
   useEffect(() => {
     void (async () => {
@@ -100,21 +104,50 @@ export function AccountShell({ name, children }: { name: string; children: React
   }, []);
 
   const navItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+  const searchMatches = searchQuery.trim()
+    ? navItems.filter((item) => item.label.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+    : [];
+
+  function goToMatch(path: string) {
+    navigate(path);
+    setSearchQuery('');
+    setSearchOpen(false);
+  }
 
   return (
     <div className="min-h-screen bg-[#0B0D14] text-white">
       <header className="h-16 flex items-center justify-between px-6 border-b border-white/10">
         <div className="flex items-center gap-3">
           <img src="/toowix-logo.svg" alt="Toowix" className="w-7 h-7" />
-          <span className="text-lg font-semibold">Toowix Account</span>
+          <span className="text-lg font-semibold">Account</span>
         </div>
-        <div className="flex-1 max-w-md mx-8 relative">
+        <div className="flex-1 max-w-md mx-8 relative" ref={searchRef}>
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
           <input
-            placeholder="Search Toowix Account"
+            placeholder="Search Account"
+            value={searchQuery}
+            onChange={(e) => { setSearchQuery(e.target.value); setSearchOpen(true); }}
+            onFocus={() => setSearchOpen(true)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && searchMatches[0]) goToMatch(searchMatches[0].path); }}
             className="w-full bg-white/5 border border-white/10 rounded-full pl-10 pr-4 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500"
-            readOnly
           />
+          {searchOpen && searchQuery.trim() && (
+            <div className="absolute left-0 right-0 top-full mt-2 bg-[#13151f] border border-white/10 rounded-2xl shadow-xl p-2 z-50">
+              {searchMatches.length === 0 ? (
+                <p className="px-3 py-2 text-sm text-slate-500">No matching settings.</p>
+              ) : (
+                searchMatches.map((item) => (
+                  <button
+                    key={item.label}
+                    onClick={() => goToMatch(item.path)}
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/5 text-left"
+                  >
+                    <item.icon className="w-4 h-4 text-slate-400" /> {item.label}
+                  </button>
+                ))
+              )}
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-4">
           <HeaderMenu
@@ -164,7 +197,7 @@ export function AccountShell({ name, children }: { name: string; children: React
                 onClick={() => setOpenMenu(null)}
                 className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/5"
               >
-                <app.icon className="w-4 h-4 text-slate-400" /> {app.label}
+                <img src={app.logo} alt="" className="w-4 h-4" /> {app.label}
               </a>
             ))}
           </HeaderMenu>
