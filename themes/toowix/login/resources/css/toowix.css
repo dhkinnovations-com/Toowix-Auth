@@ -97,3 +97,33 @@ body.toowix-page { display: grid; min-width: 320px; min-height: 100vh; min-heigh
 #toowix-totp-scan .toowix-supported-apps { gap: 5px; margin-top: 6px; }
 #toowix-totp-scan .toowix-supported-apps li { padding: 3px 7px; font-size: 11px; }
 @media (max-width: 480px) { .toowix-method { grid-template-columns: 40px 1fr auto; gap: 12px; padding: 16px; } .toowix-method-icon { width: 40px; height: 40px; } }
+
+/* Generic styling for the handful of pages that still embed Keycloak's own
+   base-theme form markup inside our shell (profile/email update, terms,
+   logout confirm, native recovery-code pages) -- keeps anything rendered by
+   base macros (user-profile-commons.ftl, password-commons.ftl, etc.) visually
+   consistent with the rest of Toowix without having to re-implement each field
+   type by hand. */
+.toowix-login-content form .pf-c-form__group,
+.toowix-login-content form > div { margin-bottom: 18px; }
+.toowix-login-content form label { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+.toowix-login-content form input[type="text"],
+.toowix-login-content form input[type="email"],
+.toowix-login-content form input[type="tel"],
+.toowix-login-content form input[type="password"],
+.toowix-login-content form input[type="number"],
+.toowix-login-content form select,
+.toowix-login-content form textarea { width: 100%; height: 58px; margin: 0 0 4px; padding: 0 17px; border: 2px solid #c9cede; border-radius: 9px; color: var(--ink); background: #fff; font: 500 18px "DM Sans", sans-serif; outline: 0; }
+.toowix-login-content form textarea { height: auto; padding: 14px 17px; }
+.toowix-login-content form input:focus, .toowix-login-content form select:focus, .toowix-login-content form textarea:focus { border-color: #6d22ed; box-shadow: 0 0 0 3px rgba(93,18,236,.12); }
+.toowix-login-content form input[type="submit"],
+.toowix-login-content form button[type="submit"] { display: inline-block; width: auto; min-width: 150px; height: 56px; margin: 22px 8px 0 0; padding: 0 26px; border: 0; border-radius: 17px; color: #fff; background: linear-gradient(115deg, #6813e8, #5712e4); box-shadow: 0 9px 15px rgba(93,18,236,.16); font: 500 17px "DM Sans", sans-serif; cursor: pointer; }
+.toowix-login-content form button[name="cancel-aia"],
+.toowix-login-content form input[name="cancel"],
+.toowix-login-content form button[name="cancel"] { background: transparent; box-shadow: none; color: #5d12ec; border: 2px solid #e3e6f2; }
+.toowix-login-content .pf-c-alert,
+.toowix-login-content .toowix-alert { padding: 14px 16px; margin-bottom: 18px; border: 1px solid #f3dca0; border-radius: 12px; background: #fff7e6; color: #7a5a06; font-size: 14px; }
+.toowix-login-content #kc-recovery-codes-list,
+.toowix-login-content .toowix-code-list { margin: 0 0 18px; padding: 16px; list-style: none; border-radius: 12px; background: #f7f4ff; color: #34206a; font: 600 15px/1.9 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.toowix-login-content .toowix-link-row { margin-top: 4px; }
+.toowix-login-content .toowix-link-row a { color: #5d12ec; font-weight: 600; text-decoration: none; }

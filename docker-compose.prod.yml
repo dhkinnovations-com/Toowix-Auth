@@ -76,6 +76,29 @@ services:
       retries: 5
       start_period: 30s
 
+  # 3. Account console - the custom React/Vite SPA at account-console/. Shares the
+  # account.toowix.com hostname with Keycloak itself (above): the host reverse proxy must route
+  # Keycloak's own paths (/realms, /resources, /admin, /js, /robots.txt) to the keycloak service
+  # and everything else (/, /security, /auth/callback, static assets) to this one. See the
+  # "Deploying account-console" note in account-console's Dockerfile for the full routing list.
+  account-console:
+    build:
+      context: ./account-console
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${ACCOUNT_CONSOLE_API_URL:-https://admin.toowix.com}
+        VITE_KEYCLOAK_URL: ${KEYCLOAK_HOSTNAME_URL:-https://account.toowix.com}
+        VITE_KEYCLOAK_REALM: ${ACCOUNT_CONSOLE_KEYCLOAK_REALM:-toowix}
+        VITE_KEYCLOAK_CLIENT_ID: ${ACCOUNT_CONSOLE_KEYCLOAK_CLIENT_ID:-toowix-tenant-admin}
+        VITE_KEYCLOAK_REDIRECT_URI: ${ACCOUNT_CONSOLE_REDIRECT_URI:-https://account.toowix.com/auth/callback}
+    image: ${ACCOUNT_CONSOLE_IMAGE:-toowix-account-console:prod}
+    container_name: toowix-prod-account-console
+    restart: always
+    ports:
+      - "${PORT_ACCOUNT_CONSOLE:-5175}:80"
+    networks:
+      - toowix-keycloak-public
+
 networks:
   # Isolates Postgres: only the Keycloak container can reach it.
   toowix-keycloak-internal:

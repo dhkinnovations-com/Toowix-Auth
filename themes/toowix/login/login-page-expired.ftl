@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Session expired | Toowix</title><link rel="icon" type="image/svg+xml" href="${url.resourcesPath}/img/brand-mark.svg"><#list properties.styles?split(' ') as style><link href="${url.resourcesPath}/${style}" rel="stylesheet"></#list></head>
+<body class="toowix-page"><main class="toowix-shell">
+<section class="toowix-story" aria-label="Toowix"><img class="toowix-mark" src="${url.resourcesPath}/img/brand-mark.svg" alt="Toowix"><div class="toowix-story-copy"><h1>Your<br>session<br><span>expired</span></h1><p>This happens if a sign-in<br>page is left open too long.</p></div><div class="toowix-waves" aria-hidden="true"></div><p class="toowix-values">PEOPLE&nbsp;&nbsp;&bull;&nbsp;&nbsp; IDEAS&nbsp;&nbsp;&bull;&nbsp;&nbsp; IMPACT</p></section>
+<section class="toowix-login" aria-labelledby="kc-page-title"><div class="toowix-login-content"><header><h2 id="kc-page-title">Page has expired</h2><p>${msg("pageExpiredMsg1")}</p></header>
+<div class="toowix-link-row"><a id="loginRestartLink" href="${url.loginRestartFlowUrl}">Restart sign-in <span aria-hidden="true">&rarr;</span></a></div>
+<p style="margin-top:18px;color:#7180a7;font-size:15px;">${msg("pageExpiredMsg2")} <a id="loginContinueLink" href="${url.loginAction}">Continue where you left off</a>.</p>
+<footer class="toowix-footer"><p>Still stuck? Contact your administrator for help.</p><nav aria-label="Support links"><a href="#">Help</a><i></i><a href="#">Privacy</a><i></i><a href="#">Terms</a></nav></footer></div></section></main></body></html>
