@@ -1,0 +1,38 @@
+# Local dev image (start-dev + H2) mirroring the production Dockerfile, plus the
+# add-account-spi authenticator so it can be tested against the real local realm/flow
+# before anything touches production. Not referenced by docker-compose.prod.yml.
+
+FROM maven:3.9-eclipse-temurin-21 AS otp-build
+WORKDIR /build-otp
+COPY email-otp-spi/pom.xml ./pom.xml
+COPY email-otp-spi/src ./src
+RUN mvn -B -q package
+
+FROM maven:3.9-eclipse-temurin-21 AS addaccount-build
+WORKDIR /build-addaccount
+COPY add-account-spi/pom.xml ./pom.xml
+COPY add-account-spi/src ./src
+RUN mvn -B -q package
+
+FROM maven:3.9-eclipse-temurin-21 AS onetimelogin-build
+WORKDIR /build-onetimelogin
+COPY one-time-login-spi/pom.xml ./pom.xml
+COPY one-time-login-spi/src ./src
+RUN mvn -B -q package
+
+FROM maven:3.9-eclipse-temurin-21 AS usernamedomain-build
+WORKDIR /build-usernamedomain
+COPY username-domain-spi/pom.xml ./pom.xml
+COPY username-domain-spi/src ./src
+RUN mvn -B -q package
+
+FROM quay.io/keycloak/keycloak:26.7.4
+
+COPY themes/toowix /opt/keycloak/themes/toowix
+COPY --from=otp-build /build-otp/target/toowix-email-otp.jar /opt/keycloak/providers/toowix-email-otp.jar
+COPY --from=addaccount-build /build-addaccount/target/toowix-add-account.jar /opt/keycloak/providers/toowix-add-account.jar
+COPY --from=onetimelogin-build /build-onetimelogin/target/toowix-one-time-login.jar /opt/keycloak/providers/toowix-one-time-login.jar
+
+COPY --from=usernamedomain-build /build-usernamedomain/target/toowix-username-domain.jar /opt/keycloak/providers/toowix-username-domain.jar
+
+RUN /opt/keycloak/bin/kc.sh build

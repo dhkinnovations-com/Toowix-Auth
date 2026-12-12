@@ -1,0 +1,23 @@
+# TEST-ONLY image for proving out the add-account authenticator locally. Not referenced by
+# docker-compose.prod.yml and not used by production in any way. Once proven, its one real
+# addition (the add-account-spi build+copy stage) gets folded into the real Dockerfile.
+
+FROM maven:3.9-eclipse-temurin-21 AS spi-build
+WORKDIR /build-otp
+COPY email-otp-spi/pom.xml ./pom.xml
+COPY email-otp-spi/src ./src
+RUN mvn -B -q package
+
+FROM maven:3.9-eclipse-temurin-21 AS addaccount-build
+WORKDIR /build-addaccount
+COPY add-account-spi/pom.xml ./pom.xml
+COPY add-account-spi/src ./src
+RUN mvn -B -q package
+
+FROM quay.io/keycloak/keycloak:26.7.4
+
+COPY themes/toowix /opt/keycloak/themes/toowix
+COPY --from=spi-build /build-otp/target/toowix-email-otp.jar /opt/keycloak/providers/toowix-email-otp.jar
+COPY --from=addaccount-build /build-addaccount/target/toowix-add-account.jar /opt/keycloak/providers/toowix-add-account.jar
+
+RUN /opt/keycloak/bin/kc.sh build
